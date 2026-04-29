@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Limit Game Store</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/navbar.css">
+    <link rel="stylesheet" href="../../css/profile.css">
+    <link rel="stylesheet" href="../../css/component.css">
+</head>
+
+<body>
+    <!-- PROFILE PAGE -->
+    <div id="profile-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo" onclick="redirectTo('../home.html')">⚡ LIMIT</div>
+            <div class="nav-right">
+                <button class="nav-btn" onclick="redirectTo('../home.html')">🏠 HOME</button>
+            </div>
+        </nav>
+        
+        <button class="back-btn" onclick="redirectTo('../home.html')">← BACK</button>
+
+        <div class="profile-container">
+            <div class="profile-header">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar" id="profile-avatar-display">👤</div>
+                    <button class="profile-avatar-change"
+                        onclick="document.getElementById('profile-avatar-upload').click()">✏️</button>
+                    <input type="file" id="profile-avatar-upload" accept="image/*" onchange="changeAvatar(this)">
+                </div>
+                <div class="profile-info">
+                    <div class="profile-name" id="profile-name-display">Player</div>
+                    <div class="profile-email" id="profile-email-display">user@limitstore.gg</div>
+                    <div class="profile-joined">MEMBER SINCE 2025</div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title">ACCOUNT INFORMATION</div>
+                <div class="profile-field">
+                    <label class="profile-label">USERNAME</label>
+                    <input class="profile-input" id="edit-username" placeholder="Your username">
+                </div>
+                <div class="profile-field">
+                    <label class="profile-label">EMAIL</label>
+                    <input class="profile-input" id="edit-email" placeholder="Your email">
+                </div>
+                <button class="btn-save" onclick="saveProfile()">SAVE CHANGES</button>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title">LINKED ACCOUNTS</div>
+                <div class="dana-link-box">
+                    <div class="dana-logo">DANA</div>
+                    <div class="dana-info">
+                        <div class="dana-title">DANA Account</div>
+                        <div class="dana-sub" id="dana-status-text">Link your DANA for faster checkout</div>
+                    </div>
+                    <button class="btn-dana" id="dana-link-btn" onclick="openDanaModal()">LINK</button>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <div class="profile-section-title">DISCOUNT VOUCHERS</div>
+                <div class="discount-grid" id="discount-grid">
+                    <!-- Vouchers will be loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DANA MODAL -->
+    <div id="dana-modal" class="hidden">
+        <div class="dana-modal-box">
+            <div class="dana-modal-title">LINK DANA ACCOUNT</div>
+            <div class="profile-field">
+                <label class="profile-label">DANA PHONE NUMBER</label>
+                <input class="profile-input" id="dana-phone" placeholder="+62 8xx xxxx xxxx">
+            </div>
+            <div class="profile-field">
+                <label class="profile-label">DANA PIN</label>
+                <input class="profile-input" type="password" id="dana-pin" placeholder="Enter your DANA PIN"
+                    maxlength="6">
+            </div>
+            <button class="btn-save" style="width:100%;margin-top:4px;" onclick="linkDana()">LINK ACCOUNT</button>
+            <button class="dana-modal-close" onclick="closeDanaModal()">CANCEL</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/ui.js"></script>
+    <script>
+        function redirectTo(path) {
+            window.location.href = path;
+        }
+
+        function loadProfile() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            document.getElementById('profile-name-display').textContent = currentUser.username || 'Player';
+            document.getElementById('profile-email-display').textContent = currentUser.email || 'user@limitstore.gg';
+            document.getElementById('edit-username').value = currentUser.username || '';
+            document.getElementById('edit-email').value = currentUser.email || '';
+        }
+
+        function saveProfile() {
+            const username = document.getElementById('edit-username').value;
+            const email = document.getElementById('edit-email').value;
+
+            if (!username || !email) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            currentUser.username = username;
+            currentUser.email = email;
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            
+            document.getElementById('profile-name-display').textContent = username;
+            document.getElementById('profile-email-display').textContent = email;
+            
+            showToast('Profile saved successfully!', 'success');
+        }
+
+        function changeAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const avatar = document.getElementById('profile-avatar-display');
+                    avatar.style.backgroundImage = `url(${e.target.result})`;
+                    avatar.style.backgroundSize = 'cover';
+                    avatar.style.backgroundPosition = 'center';
+                    avatar.textContent = '';
+                    
+                    localStorage.setItem('userAvatar', e.target.result);
+                    showToast('Avatar updated!', 'success');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function openDanaModal() {
+            document.getElementById('dana-modal').classList.remove('hidden');
+        }
+
+        function closeDanaModal() {
+            document.getElementById('dana-modal').classList.add('hidden');
+        }
+
+        function linkDana() {
+            const phone = document.getElementById('dana-phone').value;
+            const pin = document.getElementById('dana-pin').value;
+
+            if (!phone || !pin) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            localStorage.setItem('danaAccount', JSON.stringify({phone, pin}));
+            document.getElementById('dana-status-text').textContent = `Linked: ${phone}`;
+            document.getElementById('dana-link-btn').textContent = 'LINKED ✓';
+            document.getElementById('dana-link-btn').disabled = true;
+            
+            closeDanaModal();
+            showToast('DANA account linked!', 'success');
+        }
+
+        function renderDiscountVouchers() {
+            const grid = document.getElementById('discount-grid');
+            grid.innerHTML = '';
+            
+            DISCOUNTS.forEach(discount => {
+                const voucherCard = document.createElement('div');
+                voucherCard.className = 'voucher-card';
+                voucherCard.innerHTML = `
+                    <div class="voucher-code">${discount.code}</div>
+                    <div class="voucher-desc">${discount.pct} off - ${discount.desc}</div>
+                    <div class="voucher-exp">Valid until: ${discount.exp}</div>
+                    <button class="btn-copy" onclick="copyVoucherCode('${discount.code}')">COPY CODE</button>
+                `;
+                grid.appendChild(voucherCard);
+            });
+        }
+
+        function copyVoucherCode(code) {
+            navigator.clipboard.writeText(code).then(() => {
+                showToast(`Code "${code}" copied to clipboard!`, 'success');
+            }).catch(err => {
+                showToast('Failed to copy code', 'error');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            renderDiscountVouchers();
+        });
+    </script>
+</body>
+
+</html>

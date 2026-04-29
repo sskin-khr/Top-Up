@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Limit Game Store</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/navbar.css">
+    <link rel="stylesheet" href="../../css/home.css">
+    <link rel="stylesheet" href="../../css/component.css">
+</head>
+
+<body>
+    <!-- CART PAGE -->
+    <div id="cart-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo" onclick="redirectTo('../home.html')">⚡ LIMIT</div>
+            <div class="nav-right">
+                <button class="nav-btn" onclick="redirectTo('../home.html')">🏠 HOME</button>
+            </div>
+        </nav>
+
+        <button class="back-btn" onclick="redirectTo('../home.html')">← BACK</button>
+
+        <div class="section">
+            <div class="section-title">YOUR CART</div>
+            <div class="cart-list" id="cart-items-list"></div>
+        </div>
+
+        <div class="section">
+            <div class="order-summary" id="order-summary"></div>
+
+            <div class="payment-methods">
+                <div class="section-title">PAYMENT METHOD</div>
+                <div class="payment-options" id="payment-options"></div>
+            </div>
+
+            <button class="btn-pay" id="btn-proceed-checkout" onclick="goToPayment()" disabled>PAY NOW ⟶</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/state.js"></script>
+    <script src="../../js/ui.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script>
+        function redirectTo(path) {
+            window.location.href = path;
+        }
+
+        const AVAILABLE_PAYMENT_METHODS = ['GoPay', 'DANA', 'ShopeePay', 'Bank Transfer'];
+        let selectedPaymentMethod = localStorage.getItem('selectedPayment') || 'GoPay';
+
+        function renderCartPage() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            const itemsList = document.getElementById('cart-items-list');
+            const orderSummary = document.getElementById('order-summary');
+            const paymentOptions = document.getElementById('payment-options');
+            let total = 0;
+
+            if (cart.length === 0) {
+                itemsList.innerHTML = '<div class="cart-empty">Your cart is empty</div>';
+                orderSummary.innerHTML = '<div class="total-label">TOTAL AMOUNT</div><div class="total-amount">Rp 0</div>';
+                paymentOptions.innerHTML = '';
+                document.getElementById('btn-proceed-checkout').disabled = true;
+                return;
+            }
+
+            let html = '';
+            cart.forEach((item, index) => {
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-game">${item.game}</div>
+                            <div class="cart-item-detail">${item.diamond}</div>
+                            <div class="cart-item-id">ID: ${item.userId}</div>
+                            ${item.nickname ? `<div class="cart-item-nick">${item.nickname}</div>` : ''}
+                        </div>
+                        <div class="cart-item-actions">
+                            <span class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</span>
+                            <button class="cart-item-remove" onclick="removeFromCart(${index}); renderCartPage(); updateCartCount();">×</button>
+                        </div>
+                    </div>
+                `;
+                total += item.price;
+            });
+
+            itemsList.innerHTML = html;
+            orderSummary.innerHTML = `
+                <div class="total-label">TOTAL AMOUNT</div>
+                <div class="total-amount">Rp ${total.toLocaleString('id-ID')}</div>
+            `;
+
+            const paymentImages = {
+                'GoPay': 'gopay.png',
+                'DANA': 'dana.png',
+                'ShopeePay': 'shopeepay.jpg',
+                'Bank Transfer': 'bni.webp'
+            };
+            paymentOptions.innerHTML = AVAILABLE_PAYMENT_METHODS.map(method => `
+                <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="${method}" ${selectedPaymentMethod === method ? 'checked' : ''} onchange="selectPaymentMethod('${method}')">
+                    <img src="../img/${paymentImages[method]}" alt="${method}" class="payment-icon">
+                    <span>${method}</span>
+                </label>
+            `).join('');
+
+            document.getElementById('btn-proceed-checkout').disabled = false;
+            localStorage.setItem('cartTotal', total);
+            localStorage.setItem('selectedPayment', selectedPaymentMethod);
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            localStorage.setItem('selectedPayment', method);
+        }
+
+        function goToPayment() {
+            if (!selectedPaymentMethod) {
+                showToast('Please choose a payment method first', 'error');
+                return;
+            }
+            window.location.href = '../payment/payment.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCartPage();
+            updateCartCount();
+        });
+    </script>
+</body>
+
+</html>

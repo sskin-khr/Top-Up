@@ -1,0 +1,315 @@
+/* ===== PROFILE PAGE ===== */
+#profile-page {
+    background: var(--black);
+}
+
+.profile-container {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 40px 24px;
+}
+
+/* HEADER */
+.profile-header {
+    background: var(--black2);
+    border: 1px solid rgba(232, 0, 29, 0.2);
+    padding: 32px;
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.profile-avatar-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+}
+
+.profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 3px solid var(--red);
+    background: var(--black3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar-change {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: var(--red);
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.profile-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.profile-email {
+    font-size: 14px;
+    color: var(--gray2);
+    margin-top: 4px;
+}
+
+.profile-joined {
+    font-size: 12px;
+    color: var(--gray2);
+    margin-top: 4px;
+    letter-spacing: 1px;
+}
+
+/* SECTION */
+.profile-section {
+    background: var(--black2);
+    border: 1px solid var(--gray);
+    padding: 24px;
+    margin-bottom: 16px;
+}
+
+.profile-section-title {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 16px;
+}
+
+.profile-field {
+    margin-bottom: 14px;
+}
+
+.profile-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--gray2);
+    margin-bottom: 6px;
+    display: block;
+}
+
+.profile-input {
+    width: 100%;
+    background: var(--black3);
+    border: 1px solid var(--gray);
+    color: var(--white);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .3s;
+}
+
+.profile-input:focus {
+    border-color: var(--red);
+}
+
+.btn-save {
+    background: var(--red);
+    border: none;
+    color: white;
+    padding: 10px 24px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all .3s;
+}
+
+.btn-save:hover {
+    background: var(--red-glow);
+}
+
+/* DANA LINK */
+.dana-link-box {
+    background: var(--black3);
+    border: 1px solid var(--gray);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dana-logo {
+    background: linear-gradient(135deg, #118EEA, #0057B2);
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 900;
+    color: white;
+    flex-shrink: 0;
+}
+
+.dana-info {
+    flex: 1;
+}
+
+.dana-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+}
+
+.dana-sub {
+    font-size: 12px;
+    color: var(--gray2);
+    margin-top: 2px;
+}
+
+.btn-dana {
+    background: linear-gradient(135deg, #118EEA, #0057B2);
+    border: none;
+    color: white;
+    padding: 9px 18px;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .3s;
+    letter-spacing: 1px;
+}
+
+.dana-linked {
+    color: #00ff88;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* DANA MODAL */
+#dana-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+#dana-modal.hidden {
+    display: none;
+}
+
+.dana-modal-box {
+    background: var(--black2);
+    border: 1px solid #118EEA;
+    max-width: 380px;
+    width: 90%;
+    padding: 28px;
+}
+
+.dana-modal-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: #118EEA;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+}
+
+.dana-modal-close {
+    width: 100%;
+    background: none;
+    border: 1px solid var(--gray);
+    color: var(--white2);
+    padding: 10px;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-top: 10px;
+}
+
+/* DISCOUNT VOUCHERS */
+.discount-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+
+.voucher-card {
+    background: var(--black3);
+    border: 1px solid rgba(232, 0, 29, 0.2);
+    padding: 20px;
+    position: relative;
+    transition: all .3s;
+    cursor: pointer;
+}
+
+.voucher-card:hover {
+    border-color: var(--red);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(232, 0, 29, 0.1);
+}
+
+.voucher-code {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+}
+
+.voucher-desc {
+    font-size: 14px;
+    color: var(--white);
+    margin-bottom: 6px;
+    font-weight: 500;
+}
+
+.voucher-exp {
+    font-size: 12px;
+    color: var(--gray2);
+    margin-bottom: 12px;
+}
+
+.btn-copy {
+    background: var(--red);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all .3s;
+    width: 100%;
+}
+
+.btn-copy:hover {
+    background: var(--red-glow);
+    transform: scale(1.02);
+}

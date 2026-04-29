@@ -1,0 +1,160 @@
+:root {
+    --warna: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* Gradient biru-ungu */
+    --warna_2: #2c3e50; /* Dark blue-gray */
+    --warna_3: #e74c3c; /* Red accent */
+    --warna_4: #3498db; /* Light blue */
+}
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+.content {
+    padding-top: 110px;
+    min-height: 446px;
+}
+.table-white tr th, .table-white tr td {
+    color: #fff;
+    border-color: #242f3a;
+}
+label {
+    font-weight: 500;
+    text-transform: none;
+}
+.col-form-label {
+    padding-top: calc(.375rem + 3px);
+}
+.card-tools {
+    float: right;
+    margin-top: -25px;
+}
+.cursor-pointer {
+    cursor: pointer;
+}
+.menu-user a {
+    padding: 10px 16px;
+    border-radius: 5px;
+}
+.menu-user a:hover {
+    background: var(--warna_2);
+}
+.menu-user a i {
+    font-size: 19px;
+    width: 20px;
+}
+.menu-user {
+    margin-bottom: 26px;
+}
+.daterangepicker td, .daterangepicker th {
+    color: #626262;
+}
+body, .circle-primary {
+    background: var(--warna);
+    background-attachment: fixed;
+}
+.bg-footer {
+    background-color: var(--warna);
+}
+.bg-theme1, .bg-custom, .card {
+    background: var(--warna_2) !important;
+    color: #fff;
+}
+.btn-topup, .back-to-top {
+    background: var(--warna_3);
+    color: #fff;
+}
+.section {
+    background: var(--warna_2);
+}
+.radio-nominal + label, .radio-nominale + label {
+    background: var(--warna);  
+    border: none !important;
+}
+.radio-nominale:checked + label, .radio-nominal:checked + label {
+    background: var(--warna_3);
+    color: #fff;
+}
+.strip-primary {
+    background: var(--warna_3);
+}
+.btn-primary {
+    background: var(--warna_3) !important;
+    border-color: var(--warna_3) !important;
+}
+.sidenav {
+    background: var(--warna_2);
+}
+.radio-nominal:checked + label, .table-white tr th, .table-white tr td {
+    border-color: var(--warna);
+}
+.menu-utama div a {
+    margin: 0 4px;
+}
+.menu-utama div a:hover, .menu-utama div a.active {
+    background: var(--warna_3);
+    border-radius: 14px 4px;
+}
+.navbar-collapse {
+    background: var(--warna_2);
+}
+.menu-list {
+    list-style: none;
+    padding-left: 0;
+}
+.menu-list li a {
+    display: block;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--warna_3);
+    transition: .4s;
+}
+.menu-list li a:hover {
+    padding-left: 6px;
+}
+.card-game {
+    padding: 10px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card-game:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.card-title {
+    font-weight: bold;
+    margin-top: 10px;
+    color: #fff;
+}
+.card-subtitle {
+    color: #ccc;
+    font-size: 0.9em;
+}
+.card-topup {
+    margin-top: 10px;
+}
+.btn-topup {
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: #000;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+.btn-topup:hover {
+    transform: scale(1.05);
+}
+/* Ensure all text is white on dark backgrounds */
+body, .navbar, .navbar-nav .nav-link, .card, .bg-custom {
+    color: #fff !important;
+}
+.navbar-nav .nav-link {
+    color: #fff !important;
+}
+.navbar-brand {
+    color: #fff !important;
+}
+a {
+    color: #3498db; /* Light blue for links */
+}
+a:hover {
+    color: #e74c3c; /* Red on hover */
+}

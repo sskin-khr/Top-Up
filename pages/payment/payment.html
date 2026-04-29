@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Limit Game Store</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/navbar.css">
+    <link rel="stylesheet" href="../../css/payment.css">
+    <link rel="stylesheet" href="../../css/component.css">
+</head>
+
+<body>
+    <!-- PAYMENT PAGE -->
+    <div id="payment-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo">⚡ LIMIT</div>
+        </nav>
+        
+        <div class="payment-container">
+            <div class="payment-heading">
+                <div>
+                    <div class="payment-title">COMPLETE PAYMENT</div>
+                    <div class="payment-sub">Review your order and confirm payment</div>
+                </div>
+                <div class="timer-box">
+                    <div class="timer-label">TIME REMAINING</div>
+                    <div class="timer-val" id="timer-display">15:00</div>
+                </div>
+            </div>
+
+            <div class="payment-grid">
+                <div class="payment-panel order-panel">
+                    <div class="panel-title">ORDER SUMMARY</div>
+                    <div class="order-box" id="order-summary"></div>
+                </div>
+
+                <div class="payment-panel info-panel">
+                    <div class="panel-title">PAYMENT DETAILS</div>
+                    <div class="detail-card order-code-card">
+                        <div class="detail-label">ORDER CODE</div>
+                        <div class="detail-value" id="order-code-val">---</div>
+                    </div>
+                    <div class="detail-card pay-to-card">
+                        <div class="detail-label">TRANSFER TO</div>
+                        <div class="detail-value pay-to-number">+62 896 1223 5731</div>
+                        <div class="pay-to-name">Sakin Khair</div>
+                        <div class="pay-to-method" id="pay-to-method">Unknown Method</div>
+                    </div>
+
+                    <button class="btn-confirm" onclick="confirmPayment()">📱 CONFIRM PAYMENT VIA WHATSAPP</button>
+                    <button class="btn-check" onclick="checkStatus()">🔍 CHECK ORDER STATUS</button>
+
+                    <div class="status-box" id="status-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/ui.js"></script>
+    <script>
+        let orderCode = '';
+        let timeRemaining = 900; // 15 minutes
+
+        function generateOrderCode() {
+            return 'LIM' + Date.now().toString().slice(-8).toUpperCase();
+        }
+
+        function loadPaymentDetails() {
+            orderCode = generateOrderCode();
+            const paymentMethod = localStorage.getItem('selectedPayment') || 'Unknown';
+            
+            document.getElementById('order-code-val').textContent = orderCode;
+            document.getElementById('pay-to-method').textContent = paymentMethod;
+            
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            let total = 0;
+            let html = '<div class="order-items">';
+            
+            cart.forEach(item => {
+                total += item.price;
+                let priceHtml = `Rp ${item.price.toLocaleString('id-ID')}`;
+                if (item.discount) {
+                    priceHtml = `
+                        <div class="original-price">Rp ${item.originalPrice.toLocaleString('id-ID')}</div>
+                        <div class="discounted-price">Rp ${item.price.toLocaleString('id-ID')} (${item.discount} off)</div>
+                    `;
+                }
+                html += `
+                    <div class="order-item">
+                        <div class="order-item-detail">
+                            <div class="order-item-game">${item.game} - ${item.diamond}</div>
+                            <div class="order-item-id">ID: ${item.userId}</div>
+                        </div>
+                        <div class="order-item-price">${priceHtml}</div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                </div>
+                <div class="order-total-section">
+                    <div class="order-total-label">TOTAL</div>
+                    <div class="order-total-amount">Rp ${total.toLocaleString('id-ID')}</div>
+                </div>
+            `;
+            
+            document.getElementById('order-summary').innerHTML = html;
+            localStorage.setItem('cartTotal', total);
+        }
+
+        function startTimer() {
+            const timerDisplay = document.getElementById('timer-display');
+            const interval = setInterval(() => {
+                timeRemaining--;
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+
+                if (timeRemaining <= 0) {
+                    clearInterval(interval);
+                    showExpired();
+                }
+            }, 1000);
+        }
+
+        function showExpired() {
+            const statusBox = document.getElementById('status-box');
+            statusBox.innerHTML = `
+                <div class="status-expired">
+                    <div class="status-icon">⏰</div>
+                    <div class="status-title">TIME EXPIRED</div>
+                    <div class="status-message">Your payment session has expired. Please place a new order.</div>
+                    <button class="btn-back" onclick="goHome()">BACK TO HOME</button>
+                </div>
+            `;
+        }
+
+        function confirmPayment() {
+            const paymentMethod = localStorage.getItem('selectedPayment') || 'Unknown';
+            const cartTotal = localStorage.getItem('cartTotal') || '0';
+            const phone = '+62 896 1223 5731';
+            const message = `Halo, saya ingin mengkonfirmasi pembayaran pesanan ${orderCode}. Total: Rp ${parseInt(cartTotal).toLocaleString('id-ID')} via ${paymentMethod}`;
+            
+            const whatsappURL = `https://wa.me/6289612235731?text=${encodeURIComponent(message)}`;
+            window.open(whatsappURL, '_blank');
+
+            const statusBox = document.getElementById('status-box');
+            statusBox.innerHTML = `
+                <div class="status-success">
+                    <div class="status-icon">✓</div>
+                    <div class="status-title">PAYMENT CONFIRMED</div>
+                    <div class="status-message">Your payment has been submitted. Your diamonds will be credited within 1-5 minutes.</div>
+                    <button class="btn-back" onclick="goHome()">BACK TO HOME</button>
+                </div>
+            `;
+        }
+
+        function checkStatus() {
+            const statusBox = document.getElementById('status-box');
+            statusBox.innerHTML = `
+                <div class="status-checking">
+                    <div class="status-icon">🔍</div>
+                    <div class="status-title">CHECKING STATUS</div>
+                    <div class="status-message">Checking order ${orderCode}...</div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                statusBox.innerHTML = `
+                    <div class="status-info">
+                        <div class="status-icon">ℹ️</div>
+                        <div class="status-title">ORDER STATUS</div>
+                        <div class="status-message">Order Code: ${orderCode}</div>
+                        <div class="status-message">Status: Processing</div>
+                        <div class="status-message">Diamonds will be credited soon!</div>
+                    </div>
+                `;
+            }, 1500);
+        }
+
+        function goHome() {
+            localStorage.removeItem('cart');
+            localStorage.removeItem('cartTotal');
+            localStorage.removeItem('selectedPayment');
+            window.location.href = '../home.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadPaymentDetails();
+            startTimer();
+        });
+    </script>
+</body>
+
+</html>

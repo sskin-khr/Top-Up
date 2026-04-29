@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Detail - Limit Game Store</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/navbar.css">
+    <link rel="stylesheet" href="../../css/home.css">
+    <link rel="stylesheet" href="../../css/payment.css">
+    <link rel="stylesheet" href="../../css/component.css">
+</head>
+
+<body>
+    <!-- GAME DETAIL PAGE -->
+    <div id="game-detail-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo" onclick="redirectTo('../home.html')">⚡ LIMIT</div>
+            <div class="nav-right">
+                <button class="nav-btn cart-btn" onclick="toggleCart()">
+                    🛒 CART
+                    <span class="cart-badge" id="cart-count">0</span>
+                </button>
+                <button class="nav-btn" onclick="redirectTo('../profile/profile.html')">👤 PROFILE</button>
+            </div>
+        </nav>
+        
+        <button class="back-btn" onclick="redirectTo('../home.html')">← BACK</button>
+
+        <div id="game-hero" class="game-hero">
+            <div class="game-hero-emoji" id="game-emoji"></div>
+            <div class="game-hero-info">
+                <div class="game-hero-name" id="game-name"></div>
+                <div class="game-hero-pub" id="game-publisher"></div>
+            </div>
+        </div>
+
+        <div class="game-content">
+            <div class="game-section">
+                <div class="game-section-title">SELECT AMOUNT</div>
+                <div class="diamonds-grid" id="diamonds-grid"></div>
+            </div>
+
+            <div class="game-section">
+                <div class="game-section-title">PLAYER INFORMATION</div>
+                <div class="form-row">
+                    <div>
+                        <label class="form-label">USER ID *</label>
+                        <input class="form-input" id="topup-userid" placeholder="Enter your User ID" required>
+                    </div>
+                    <div>
+                        <label class="form-label">NICKNAME (OPTIONAL)</label>
+                        <input class="form-input" id="topup-nick" placeholder="Your in-game nickname">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-topup" id="btn-add-to-cart" onclick="addToCart()" disabled>ADD TO CART ⟶</button>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div id="cart-sidebar">
+        <div class="cart-header">
+            <div class="cart-title">🛒 YOUR CART</div>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items-list">
+            <div class="cart-empty">Your cart is empty</div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span class="cart-total-label">TOTAL</span>
+                <span class="cart-total-amount" id="cart-total-display">Rp 0</span>
+            </div>
+            <button class="btn-checkout" onclick="redirectTo('../topup/topup.html')">CHECKOUT ALL →</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/state.js"></script>
+    <script src="../../js/ui.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script>
+        let currentGame = null;
+        let selectedDiamond = null;
+
+        function redirectTo(path) {
+            window.location.href = path;
+        }
+
+        function getGameIdFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        function loadGameDetail() {
+            const gameId = getGameIdFromURL();
+            currentGame = GAMES.find(g => g.id === gameId);
+            
+            if (!currentGame) {
+                redirectTo('../home.html');
+                return;
+            }
+
+            document.getElementById('game-emoji').textContent = currentGame.emoji;
+            document.getElementById('game-name').textContent = currentGame.name;
+            document.getElementById('game-publisher').textContent = 'by ' + currentGame.pub;
+            document.title = currentGame.name + ' - Limit Game Store';
+
+            renderDiamonds(currentGame.diamonds);
+        }
+
+        function renderDiamonds(diamonds) {
+            const grid = document.getElementById('diamonds-grid');
+            grid.innerHTML = '';
+            
+            diamonds.forEach((diamond, index) => {
+                const card = document.createElement('div');
+                card.className = 'diamond-card';
+                card.innerHTML = `
+                    <div class="diamond-amount">${diamond.amt}</div>
+                    ${diamond.bonus ? `<div class="diamond-bonus">${diamond.bonus}</div>` : ''}
+                    <div class="diamond-price">Rp ${diamond.price.toLocaleString('id-ID')}</div>
+                `;
+                card.onclick = () => selectDiamond(index, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectDiamond(index, element) {
+            document.querySelectorAll('.diamond-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedDiamond = currentGame.diamonds[index];
+            document.getElementById('btn-add-to-cart').disabled = false;
+        }
+
+        function addToCart() {
+            const userId = document.getElementById('topup-userid').value;
+            const nickname = document.getElementById('topup-nick').value;
+
+            if (!userId) {
+                showToast('Please enter your User ID', 'error');
+                return;
+            }
+
+            if (!selectedDiamond) {
+                showToast('Please select a diamond package', 'error');
+                return;
+            }
+
+            const cartItem = {
+                id: currentGame.id + '_' + Math.random(),
+                game: currentGame.name,
+                gameId: currentGame.id,
+                diamond: selectedDiamond.amt,
+                price: selectedDiamond.price,
+                userId: userId,
+                nickname: nickname
+            };
+
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            showToast('Added to cart!', 'success');
+            updateCartCount();
+            
+            document.getElementById('topup-userid').value = '';
+            document.getElementById('topup-nick').value = '';
+            document.querySelectorAll('.diamond-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById('btn-add-to-cart').disabled = true;
+            selectedDiamond = null;
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            document.getElementById('cart-count').textContent = cart.length;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGameDetail();
+            updateCartCount();
+        });
+    </script>
+</body>
+
+</html>

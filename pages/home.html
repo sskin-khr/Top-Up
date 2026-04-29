@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Limit Game Store</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/navbar.css">
+    <link rel="stylesheet" href="../css/home.css">
+    <link rel="stylesheet" href="../css/component.css">
+</head>
+
+<body>
+    <!-- HOME PAGE -->
+    <div id="home-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo">⚡ LIMIT</div>
+            <div class="nav-center">
+                <div class="search-bar">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search games..." oninput="filterGames()">
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="nav-btn" onclick="redirectTo('topup/topup.html')">💳 CHECKOUT</button>
+                <button class="nav-btn cart-btn" onclick="toggleCart()">
+                    🛒 CART
+                    <span class="cart-badge" id="cart-count">0</span>
+                </button>
+                <button class="nav-btn" onclick="redirectTo('profile/profile.html')">👤 PROFILE</button>
+                <div class="avatar-btn" id="nav-avatar" onclick="redirectTo('profile/profile.html')">👤</div>
+                <button class="nav-btn logout-btn" onclick="doLogout()">LOGOUT</button>
+            </div>
+        </nav>
+        <div class="hero-banner">
+            <div class="hero-title">WELCOME TO <span>LIMIT</span></div>
+            <div class="hero-sub">GAME TOP UP • FAST • SECURE • 24/7</div>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-chip active" onclick="setFilter('all', this)">ALL GAMES</button>
+            <button class="filter-chip popular" onclick="setFilter('popular', this)">🔥 POPULAR</button>
+            <button class="filter-chip" onclick="setFilter('moba', this)">MOBA</button>
+            <button class="filter-chip" onclick="setFilter('fps', this)">FPS</button>
+            <button class="filter-chip" onclick="setFilter('rpg', this)">RPG</button>
+            <button class="filter-chip" onclick="setFilter('battle', this)">BATTLE ROYALE</button>
+        </div>
+        <div class="section">
+            <div class="section-title">AVAILABLE GAMES</div>
+            <div class="games-grid" id="games-grid"></div>
+        </div>
+    </div>
+
+    <!-- PROMO POPUP -->
+    <div id="promo-popup" class="hidden">
+        <div class="promo-box">
+            <button class="promo-x" onclick="closePromo()" type="button">✕</button>
+            <div class="promo-header">🔥 SPECIAL PROMO TODAY!</div>
+            <div class="promo-body">
+                <div class="promo-title">DOUBLE DIAMOND</div>
+                <div class="promo-desc">Get <strong>BONUS +100%</strong> extra diamonds on your first top-up this week.
+                    Limited slots available!</div>
+                <div class="promo-code">LIMIT2025</div>
+                <div class="promo-exp">Valid until: 31 Dec 2025 · Max 1x use per account</div>
+                <button class="promo-close" onclick="closePromo()">CLAIM NOW →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div id="cart-sidebar">
+        <div class="cart-header">
+            <div class="cart-title">🛒 YOUR CART</div>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items-list">
+            <div class="cart-empty">Your cart is empty</div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span class="cart-total-label">TOTAL</span>
+                <span class="cart-total-amount" id="cart-total-display">Rp 0</span>
+            </div>
+            <button class="btn-checkout" onclick="checkoutCart()">CHECKOUT ALL →</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/state.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/home.js"></script>
+    <script src="../js/cart.js"></script>
+    <script>
+        function redirectTo(path) {
+            window.location.href = path;
+        }
+
+        function doLogout() {
+            localStorage.removeItem('currentUser');
+            window.location.href = 'auth/login.html';
+        }
+
+        // Initialize home page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderGames(GAMES);
+            
+            // Show promo after 2 seconds
+            setTimeout(() => {
+                showPromo();
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>

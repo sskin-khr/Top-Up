@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Legends - Limit Game Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/navbar.css">
+    <link rel="stylesheet" href="../../css/home.css">
+    <link rel="stylesheet" href="../../css/payment.css">
+    <link rel="stylesheet" href="../../css/component.css">
+</head>
+
+<body>
+    <!-- GAME DETAIL PAGE -->
+    <div id="game-detail-page" class="page active">
+        <nav class="navbar">
+            <div class="nav-logo" onclick="redirectTo('../home.html')">⚡ LIMIT</div>
+            <div class="nav-right">
+                <button class="nav-btn cart-btn" onclick="toggleCart()">
+                    🛒 CART
+                    <span class="cart-badge" id="cart-count">0</span>
+                </button>
+                <button class="nav-btn" onclick="redirectTo('../profile/profile.html')">👤 PROFILE</button>
+            </div>
+        </nav>
+        
+        <button class="back-btn" onclick="redirectTo('../home.html')">← BACK</button>
+
+        <div id="game-hero" class="game-hero">
+            <div class="game-hero-emoji" id="game-emoji">⚔️</div>
+            <div class="game-hero-info">
+                <div class="game-hero-name" id="game-name">Mobile Legends</div>
+                <div class="game-hero-pub" id="game-publisher">by Moonton</div>
+            </div>
+        </div>
+
+        <div class="game-content">
+            <div class="game-section">
+                <div class="game-section-title">SELECT AMOUNT</div>
+                <div class="diamonds-grid" id="diamonds-grid"></div>
+            </div>
+
+            <div class="game-section">
+                <div class="game-section-title">PLAYER INFORMATION</div>
+                <div class="form-row">
+                    <div>
+                        <label class="form-label">USER ID *</label>
+                        <input class="form-input" id="topup-userid" placeholder="Enter your User ID" required>
+                    </div>
+                    <div>
+                        <label class="form-label">NICKNAME (OPTIONAL)</label>
+                        <input class="form-input" id="topup-nick" placeholder="Your in-game nickname">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label class="form-label">PROMO CODE (OPTIONAL)</label>
+                        <input class="form-input" id="promo-code" placeholder="Enter promo code">
+                        <button class="btn-apply" onclick="applyPromoCode()">APPLY</button>
+                    </div>
+                </div>
+                <div id="promo-status" class="promo-status"></div>
+            </div>
+
+            <div class="game-section payment-methods">
+                <div class="game-section-title">PAYMENT METHOD</div>
+                <div class="payment-options" id="payment-options"></div>
+            </div>
+
+            <button class="btn-pay" id="btn-pay-now" onclick="payNow()">PAY NOW ⟶</button>
+            <button class="btn-topup" id="btn-add-to-cart" onclick="addToCart()" disabled>ADD TO CART ⟶</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="cart-overlay" onclick="toggleCart()"></div>
+    <div id="cart-sidebar">
+        <div class="cart-header">
+            <div class="cart-title">🛒 YOUR CART</div>
+            <button class="cart-close" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cart-items-list">
+            <div class="cart-empty">Your cart is empty</div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span class="cart-total-label">TOTAL</span>
+                <span class="cart-total-amount" id="cart-total-display">Rp 0</span>
+            </div>
+            <button class="btn-checkout" onclick="redirectTo('../topup/topup.html')">CHECKOUT ALL →</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="../../js/data.js"></script>
+    <script src="../../js/state.js"></script>
+    <script src="../../js/ui.js"></script>
+    <script src="../../js/cart.js"></script>
+    <script>
+        const PAGE_GAME_ID = 'mlbb';
+        const AVAILABLE_PAYMENT_METHODS = ['GoPay', 'DANA', 'ShopeePay', 'BNI', 'BRI', 'Mandiri', 'OVO', 'QRIS'];
+        let currentGame = null;
+        let selectedDiamond = null;
+        let selectedPaymentMethod = localStorage.getItem('selectedPayment') || AVAILABLE_PAYMENT_METHODS[0];
+        let appliedDiscount = null;
+
+        function redirectTo(path) {
+            window.location.href = path;
+        }
+
+        function loadGameDetail() {
+            currentGame = GAMES.find(g => g.id === PAGE_GAME_ID);
+            if (!currentGame) {
+                redirectTo('../home.html');
+                return;
+            }
+
+            document.getElementById('game-emoji').textContent = currentGame.emoji;
+            document.getElementById('game-name').textContent = currentGame.name;
+            document.getElementById('game-publisher').textContent = 'by ' + currentGame.pub;
+            document.title = currentGame.name + ' - Limit Game Store';
+
+            renderDiamonds(currentGame.diamonds);
+            renderPaymentOptions();
+            selectPaymentMethod(selectedPaymentMethod);
+        }
+
+        function renderDiamonds(diamonds) {
+            const grid = document.getElementById('diamonds-grid');
+            grid.innerHTML = '';
+            
+            diamonds.forEach((diamond, index) => {
+                const card = document.createElement('div');
+                card.className = 'diamond-card';
+                card.innerHTML = `\n                    <div class="diamond-amount">${diamond.amt}</div>\n                    ${diamond.bonus ? `<div class="diamond-bonus">${diamond.bonus}</div>` : ''}\n                    <div class="diamond-price">Rp ${diamond.price.toLocaleString('id-ID')}</div>\n                `;
+                card.onclick = () => selectDiamond(index, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectDiamond(index, element) {
+            document.querySelectorAll('.diamond-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            selectedDiamond = currentGame.diamonds[index];
+            document.getElementById('btn-add-to-cart').disabled = false;
+        }
+
+        function addToCart() {
+            const userId = document.getElementById('topup-userid').value;
+            const nickname = document.getElementById('topup-nick').value;
+
+            if (!userId) {
+                showToast('Please enter your User ID', 'error');
+                return;
+            }
+
+            if (!selectedDiamond) {
+                showToast('Please select a diamond package', 'error');
+                return;
+            }
+
+            const cartItem = {
+                id: currentGame.id + '_' + Math.random(),
+                game: currentGame.name,
+                gameId: currentGame.id,
+                diamond: selectedDiamond.amt,
+                price: selectedDiamond.price,
+                userId: userId,
+                nickname: nickname
+            };
+
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            showToast('Added to cart!', 'success');
+            updateCartCount();
+            
+            document.getElementById('topup-userid').value = '';
+            document.getElementById('topup-nick').value = '';
+            document.querySelectorAll('.diamond-card').forEach(card => card.classList.remove('selected'));
+            document.getElementById('btn-add-to-cart').disabled = true;
+            selectedDiamond = null;
+        }
+
+        function renderPaymentOptions() {
+            const methodGroups = {
+                'E-Wallet': [
+                    { id: 'GoPay',     color: '#00AED6', text: '#fff', abbr: 'GP' },
+                    { id: 'DANA',      color: '#118EEA', text: '#fff', abbr: 'DN' },
+                    { id: 'ShopeePay', color: '#EE4D2D', text: '#fff', abbr: 'SP' },
+                    { id: 'OVO',       color: '#4C3494', text: '#fff', abbr: 'OV' },
+                ],
+                'Bank Transfer': [
+                    { id: 'BNI',     color: '#F37021', text: '#fff', abbr: 'BNI' },
+                    { id: 'BRI',     color: '#003F8A', text: '#fff', abbr: 'BRI' },
+                    { id: 'Mandiri', color: '#003087', text: '#fff', abbr: 'MDR' },
+                ],
+                'Other': [
+                    { id: 'QRIS', color: '#E31937', text: '#fff', abbr: 'QR' },
+                ]
+            };
+                const container = document.getElementById('payment-options');
+                container.innerHTML = '';
+
+                Object.entries(methodGroups).forEach(([groupName, methods]) => {
+                    const label = document.createElement('div');
+                    label.className = 'pm-section-label';
+                    label.textContent = groupName;
+                    container.appendChild(label);
+
+                    const grid = document.createElement('div');
+                    grid.className = 'pm-grid';
+
+                    methods.forEach(m => {
+                        const isSelected = selectedPaymentMethod === m.id;
+                        const item = document.createElement('label');
+                        item.className = 'pm-item' + (isSelected ? ' selected' : '');
+                        item.innerHTML = `
+                            <input type="radio" name="paymentMethod" value="${m.id}" ${isSelected ? 'checked' : ''} style="display:none" onchange="selectPaymentMethod('${m.id}')">
+                            <div class="pm-radio"></div>
+                            <div class="pm-logo" style="background:${m.color}">
+                                <span style="color:${m.text};font-size:9px;font-weight:700;letter-spacing:-0.5px">${m.abbr}</span>
+                            </div>
+                            <div>
+                                <div class="pm-name">${m.id}</div>
+                                <div class="pm-tag">${groupName}</div>
+                            </div>
+                        `;
+                        item.onclick = () => {
+                            document.querySelectorAll('.pm-item').forEach(i => i.classList.remove('selected'));
+                            item.classList.add('selected');
+                            selectPaymentMethod(m.id);
+                        };
+                        grid.appendChild(item);
+                    });
+
+                    container.appendChild(grid);
+                });
+            }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            localStorage.setItem('selectedPayment', method);
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById('promo-code').value.trim().toUpperCase();
+            const status = document.getElementById('promo-status');
+            if (!code) {
+                status.textContent = '';
+                appliedDiscount = null;
+                return;
+            }
+            const discount = DISCOUNTS.find(d => d.code === code);
+            if (discount) {
+                appliedDiscount = discount;
+                status.textContent = `✅ ${discount.pct} discount applied!`;
+                status.style.color = 'var(--green)';
+            } else {
+                appliedDiscount = null;
+                status.textContent = '❌ Invalid promo code';
+                status.style.color = 'var(--red)';
+            }
+        }
+
+        function payNow() {
+            const userId = document.getElementById('topup-userid').value;
+            const nickname = document.getElementById('topup-nick').value;
+
+            if (!userId) {
+                showToast('Please enter your User ID', 'error');
+                return;
+            }
+
+            if (!selectedDiamond) {
+                showToast('Please select a diamond package', 'error');
+                return;
+            }
+
+            if (!selectedPaymentMethod) {
+                showToast('Please select a payment method', 'error');
+                return;
+            }
+
+            let finalPrice = selectedDiamond.price;
+            let discountAmount = 0;
+            if (appliedDiscount) {
+                const pct = parseInt(appliedDiscount.pct.replace('%', ''));
+                discountAmount = Math.floor(finalPrice * pct / 100);
+                finalPrice -= discountAmount;
+            }
+
+            const cartItem = {
+                id: currentGame.id + '_' + Math.random(),
+                game: currentGame.name,
+                gameId: currentGame.id,
+                diamond: selectedDiamond.amt,
+                originalPrice: selectedDiamond.price,
+                price: finalPrice,
+                discount: appliedDiscount ? appliedDiscount.pct : null,
+                discountAmount: discountAmount,
+                userId: userId,
+                nickname: nickname
+            };
+
+            let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            cart.push(cartItem);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            localStorage.setItem('selectedPayment', selectedPaymentMethod);
+
+            window.location.href = '../payment/payment.html';
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            document.getElementById('cart-count').textContent = cart.length;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGameDetail();
+            updateCartCount();
+        });
+    </script>
+</body>
+
+</html>
